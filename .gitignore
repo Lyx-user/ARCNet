@@ -1,0 +1,17 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Dataset, checkpoints, and generated outputs
+*.tif
+*.tiff
+*.npy
+*.npz
+*.pth
+*.pt
+*.ckpt
+*.png
+*.jpg

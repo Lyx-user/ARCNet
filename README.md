@@ -1,12 +1,12 @@
 # ARC-Net for SWOT Flood Inundation Mapping
 
-This repository provides the core PyTorch implementation of the Adaptive Reference-Change Network (ARC-Net). ARC-Net maps flood inundation by comparing a flood-stage SWOT observation with normal-state observations of the same area.
+This repository is a focused, model-centric release of ARC-Net. It provides the core PyTorch architecture, the main building blocks (shared encoder, MREA, MRCI, and decoder), and a minimal example that uses synthetic tensors to document the input shapes and model interface. The example is intended to make the architecture easy to inspect, instantiate, and integrate into a larger pipeline.
 
 [Model implementation](models/arc_net.py) · [MREA](models/arc_mrea.py) · [MRCI](models/arc_interaction.py)
 
 ## Network overview
 
-![Uploading fig1.png…]()
+![ARC-Net architecture](ARCNet.png)
 
 1. **Inputs.** Each scene contains four rasterized SWOT PIXC channels: total coherence, SNR coherence, coherent power, and normalized radar cross section. The four reference scenes provide complementary snapshots of background conditions.
 2. **Shared encoding and reference construction.** The same encoder extracts features at three scales from each scene. At each location, Masked Reference Ensemble Aggregation (MREA) weights the valid references using their features, SNR coherence, and incidence angle.
@@ -50,7 +50,7 @@ print(logits.shape)  # [1, 1, 64, 64]
 
 ## Acknowledgements
 
-We thank the authors of [`swot_for_flood`](https://github.com/quentinbns/swot_for_flood) for making their SWOT flood-mapping code publicly available. Their work provided a useful reference for engaging with SWOT observations and flood mapping.
+We thank the authors of [`swot_for_flood`](https://github.com/quentinbns/swot_for_flood) for making their SWOT flood-mapping code publicly available. Their work provided a useful reference for engaging with SWOT observations and flood mapping. 
 
 ## Citation
 

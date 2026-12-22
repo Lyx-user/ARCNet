@@ -1,17 +1,17 @@
-# ARC-Net: Adaptive Reference-Conditioned Network for SWOT Flood Mapping
+# ARC-Net for SWOT Flood Inundation Mapping
 
-This repository contains the core PyTorch implementation of ARC-Net for flood inundation mapping from SWOT observations. ARC-Net combines multi-reference feature aggregation with multi-scale current–reference interaction.
+This repository provides the core PyTorch implementation of the Adaptive Reference-Change Network (ARC-Net). ARC-Net maps flood inundation by comparing a flood-stage SWOT observation with normal-state observations of the same area.
 
-## ARC-Net code
+[Model implementation](models/arc_net.py) · [MREA](models/arc_mrea.py) · [MRCI](models/arc_interaction.py)
 
-Core network entry point: [`models/arc_net.py`](models/arc_net.py)
+## Network overview
 
-The implementation is organized into the following modules:
+![Uploading fig1.png…]()
 
-- `models/arc_encoder.py` and `models/arc_encoder_lite.py`: shared multi-scale encoders;
-- `models/arc_mrea.py` and `models/mrea.py`: masked reference ensemble aggregation (MREA);
-- `models/arc_interaction.py`: multi-scale reference-change interaction (MRCI);
-- `models/arc_decoder.py`: hierarchical prediction decoder.
+1. **Inputs.** Each scene contains four rasterized SWOT PIXC channels: total coherence, SNR coherence, coherent power, and normalized radar cross section. The four reference scenes provide complementary snapshots of background conditions.
+2. **Shared encoding and reference construction.** The same encoder extracts features at three scales from each scene. At each location, Masked Reference Ensemble Aggregation (MREA) weights the valid references using their features, SNR coherence, and incidence angle.
+3. **Change modeling.** Multi-scale Reference-Change Interaction (MRCI) compares the current features with the aggregated reference. Signed differences capture the direction of change and absolute differences capture its magnitude. The module fuses these changes with current features, retaining the current features wherever reference support is missing.
+4. **Decoding.** A coarse-to-fine decoder combines the three scales and returns one flood logit per pixel. Applying a sigmoid yields the flood probability map. For evaluation, the probabilities can be thresholded to produce a binary mask.
 
 ## Requirements
 
@@ -48,12 +48,11 @@ logits = model(
 print(logits.shape)  # [1, 1, 64, 64]
 ```
 
-Inputs are tensors with shapes `[B,C,H,W]` for the current scene, `[B,K,C,H,W]` for references, `[B,K,1,H,W]` for validity masks, and `[B,K,2,H,W]` for reference-condition features when conditioned MREA is enabled.
+## Acknowledgements
 
-## Data and training code
-
-This repository currently releases the core network modules only. Dataset loaders, training/evaluation pipelines, study data, trained weights, and result files are not included.
+We thank the authors of [`swot_for_flood`](https://github.com/quentinbns/swot_for_flood) for making their SWOT flood-mapping code publicly available. Their work provided a useful reference for engaging with SWOT observations and flood mapping.
 
 ## Citation
 
-Citation information will be added when the associated paper publication details are available.
+Citation information for ARC-Net will be added when the associated paper publication details are available.
+
